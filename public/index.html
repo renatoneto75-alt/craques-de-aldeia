@@ -20,6 +20,22 @@
 .art-x{border:0;background:none;color:var(--danger);font-size:1.1rem;padding:4px 8px;cursor:pointer}
 .art-cnt{font-size:1rem;color:var(--muted)}
 .art-acoes{margin:4px 0 24px}.art-del{color:var(--danger)}
+.fi h2{font-family:var(--f-display);text-transform:uppercase;margin:6px 0}
+.fi-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}.fi-kpi div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.fi-kpi b{display:block;font-family:var(--f-display);font-size:1.7rem;line-height:1}.fi-kpi b.pe{color:#b7791f}.fi-kpi span{font-size:.8rem;color:var(--muted)}
+.fi-acoes{margin:10px 0;gap:10px;flex-wrap:wrap}.fi-busca{width:100%;box-sizing:border-box;margin:6px 0 4px}
+.fi-h{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px;color:var(--field)}.fi-h.pe{color:#8a4b00}
+.fi-ul{display:grid;gap:6px}.fi-li{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;min-height:52px}
+.fi .ava{width:40px;height:40px;font-size:.85rem;flex:none;border-width:2px}.fi-nm{flex:1;min-width:0;font-weight:700}.fi-nm small{display:block;font-weight:500;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi-tag{font-size:.75rem;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap}.fi-tag.ok{background:#e3f1e6;color:#1d6a3a}.fi-tag.pe{background:#fff4e5;color:#8a4b00}.fi-tag.al{background:#fde8e6;color:#b3261e}
+.fi-cab{display:flex;align-items:center;gap:12px;margin:10px 0}.fi-cab .ava{width:60px;height:60px}
+.fi-sos{display:flex;align-items:center;gap:12px;background:#b3261e;color:#fff;text-decoration:none;border-radius:16px;padding:14px 16px;font-weight:800;font-size:1.05rem;margin:8px 0}.fi-sos small{display:block;font-weight:600;font-size:.8rem;opacity:.9}
+.fi-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}.fi-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.fi-box small{display:block;color:var(--muted);font-size:.75rem;font-weight:700;text-transform:uppercase}.fi-box b{display:block;margin-top:2px}.fi-sg{font-family:var(--f-display);font-size:1.8rem;color:#b3261e}
+.fi-al{background:#fff4e5;border:1px solid #f0c98a;border-radius:14px;padding:10px 12px;margin:10px 0;color:#5c3200;display:grid;gap:4px}
+.fi-tab{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:2px 12px;margin:10px 0}.fi-kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.fi-kv:last-child{border-bottom:0}.fi-kv span{color:var(--muted);font-size:.88rem;flex:none}.fi-kv b{text-align:right;word-break:break-word}
+.fi-lb{display:block;font-weight:700;font-size:.88rem;margin:10px 0}.fi-lb .txt{display:block;width:100%;box-sizing:border-box;margin-top:4px}
+.fi-ck{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--field);border-radius:12px;padding:12px;margin:14px 0;font-size:.9rem}.fi-ck input{width:22px;height:22px;flex:none;margin:0}
+.fi-del{color:var(--danger)}.fi-seg{margin:8px 0 12px}
+.fi-pre{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;white-space:pre-wrap;font-size:.88rem;line-height:1.5;margin:0}
 </style></head><body>
 <title>Craques de Aldeia</title>
 <link rel="manifest" href="/manifest.json"><link rel="icon" href="/icone-192.png"><link rel="apple-touch-icon" href="/icone-192.png"><meta name="theme-color" content="#1d6a3a">
@@ -334,6 +350,7 @@ body.has-dock main{padding-bottom:120px}
       <button class="tab" role="tab" id="tab-rodada" aria-selected="false" data-tab="rodada">Sorteio de Times</button>
       <button class="tab" role="tab" id="tab-torneio" aria-selected="false" data-tab="torneio">Torneio</button>
       <button class="tab" role="tab" id="tab-art" aria-selected="false" data-tab="art">Scout</button>
+      <button class="tab" role="tab" id="tab-fichas" aria-selected="false" data-tab="fichas" hidden>Fichas</button>
       <button class="tab" role="tab" id="tab-times" aria-selected="false" data-tab="times">Times</button>
       <button class="tab" role="tab" id="tab-estatuto" aria-selected="false" data-tab="estatuto">Estatuto</button>
       <button class="tab" role="tab" id="tab-aval" aria-selected="false" data-tab="aval">Avaliação</button>
@@ -380,6 +397,8 @@ body.has-dock main{padding-bottom:120px}
   <section id="v-torneio" hidden></section>
 
   <section id="v-art" hidden></section>
+
+  <section id="v-fichas" hidden></section>
 
   <section id="v-aval" hidden></section>
 
@@ -698,10 +717,10 @@ function render(){
   $('#tab-aval').hidden=S.offline||!S.canCad;$('#v-aval').hidden=S.tab!=='aval';
   const dock=S.tab==='rodada'&&S.canWrite&&S.ready&&!S.offline;$('#dock').hidden=!dock;
   const avd=false;$('#avdock').hidden=!avd;
-  $('#v-torneio').hidden=S.tab!=='torneio';$('#v-art').hidden=S.tab!=='art';$('#tab-art').hidden=S.offline;$('#tab-torneio').hidden=S.offline;
+  $('#v-torneio').hidden=S.tab!=='torneio';$('#v-art').hidden=S.tab!=='art';$('#v-fichas').hidden=S.tab!=='fichas'||!S.canWrite;$('#tab-fichas').hidden=S.offline||!S.canWrite;if(S.tab==='fichas'&&!S.canWrite)S.tab='elenco';$('#tab-art').hidden=S.offline;$('#tab-torneio').hidden=S.offline;
   const tdk=S.tab==='torneio'&&S.canWrite&&S.ready&&!S.offline&&S.tView!=='res';$('#tdock').hidden=!tdk;
   document.body.classList.toggle('has-dock',dock||avd||tdk);
-  renderElenco(js); renderRodada(js); if(S.tab==='aval')renderAval(js); if(S.tab==='torneio')renderTorneio(js); if(S.tab==='art'&&!(S.artEdit&&$('#v-art .art-acoes')))renderArt();
+  renderElenco(js); renderRodada(js); if(S.tab==='aval')renderAval(js); if(S.tab==='torneio')renderTorneio(js); if(S.tab==='art'&&!(S.artEdit&&$('#v-art .art-acoes')))renderArt(); if(S.tab==='fichas'&&S.fiView!=='edit'&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('[data-fi-busca]')))renderFichas();
 }
 function renderEst2(){const c=cfg(S.pid);
   $('#v-estatuto2').innerHTML=`<div class="est-cap"><h2>Estatuto da Pelada</h2><p>${esc(c.nome)}</p>${S.canCad?'<div class="est-tools"><button class="btn ghost" id="est-edit">Editar estatuto</button></div>':''}</div>
@@ -1436,6 +1455,128 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const E=S.artEdit;if(!E||!e.target.closest('#v-art'))return;const id=e.target.id;
   if(id==='art-data'){E.data=e.target.value;E.confirmaSobre=false}if(id==='art-gj')E.gj=e.target.value;if(id==='art-ga')E.ga=e.target.value;if(id==='art-cj')E.cj=e.target.value});
 
+/* ---------- Fichas: dados de emergência e portaria (área restrita) ---------- */
+// Coleção "fichas", um documento por jogador (id = id do jogador). Só organizadores leem; só administradores editam.
+const FI_CAMPOS=[
+  {k:'celular',t:'Celular',req:1,ph:'(81) 9 0000-0000',tipo:'tel'},
+  {k:'cpf',t:'CPF',req:1,ph:'000.000.000-00',tipo:'cpf'},
+  {k:'email',t:'E-mail',req:1,ph:'nome@email.com',tipo:'email'},
+  {k:'estadoCivil',t:'Estado civil',req:1,op:['Casado(a)','União estável','Solteiro(a)','Divorciado(a)','Viúvo(a)']},
+  {k:'endereco',t:'Endereço',req:1,ph:'Rua, número, condomínio / bairro'},
+  {k:'cidade',t:'Cidade',ph:'Camaragibe'},
+  {k:'cep',t:'CEP',ph:'00000-000'},
+  {k:'emNome',t:'Contato de emergência',req:1,ph:'Nome',sec:'Contato de emergência'},
+  {k:'emParentesco',t:'Parentesco',op:['Esposa','Marido','Filho(a)','Pai / Mãe','Irmão(ã)','Outro']},
+  {k:'emTel',t:'Telefone do contato',req:1,ph:'(81) 9 0000-0000',tipo:'tel'},
+  {k:'plano',t:'Plano de saúde',ph:'Ex.: Unimed (deixe vazio se não tiver)',sec:'Saúde (opcional)'},
+  {k:'carteirinha',t:'Nº da carteirinha',ph:'Opcional'},
+  {k:'sangue',t:'Tipo sanguíneo',op:['Não sei','A+','A−','B+','B−','AB+','AB−','O+','O−']},
+  {k:'alergias',t:'Alergias',ph:'Principalmente a remédios'},
+  {k:'condicoes',t:'Condições importantes',ph:'Ex.: pressão alta, diabetes, coração, asma'},
+  {k:'remedios',t:'Remédios de uso contínuo',ph:'Ex.: anticoagulante'},
+  {k:'hospital',t:'Hospital de preferência',ph:'Opcional'},
+];
+const fiOk=f=>!!f&&FI_CAMPOS.filter(c=>c.req).every(c=>String(f[c.k]||'').trim())&&!!f.consentimento;
+const fiFalta=f=>{if(!f)return 'Ficha não preenchida';const x=FI_CAMPOS.filter(c=>c.req&&!String(f[c.k]||'').trim()).map(c=>c.t.toLowerCase());if(!f.consentimento)x.push('autorização');return x.length?'Falta: '+x.join(', '):''};
+const fiTel=s=>String(s||'').replace(/\D/g,'');
+const fiAlerta=f=>!!f&&['alergias','condicoes','remedios'].some(k=>String(f[k]||'').trim());
+const fiMens=()=>Object.entries(S.jog).filter(([,p])=>!isDia(p)).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt'));
+function renderFichas(){
+  const v=$('#v-fichas');if(!v)return;
+  if(!S.canWrite){v.innerHTML='<div class="step"><p class="hint">Área restrita aos organizadores.</p></div>';return}
+  const F=S.fichas||{},vw=S.fiView||'lista';
+  if(vw==='edit'){v.innerHTML=fiForm();return}
+  if(vw==='ficha'&&S.fiSel){v.innerHTML=fiFicha(S.fiSel);return}
+  if(vw==='portaria'){v.innerHTML=fiPortaria();return}
+  const todos=Object.entries(S.jog).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt'));
+  const q=(S.fiBusca||'').toLowerCase();
+  const filt=todos.filter(([,p])=>!q||p.nome.toLowerCase().includes(q));
+  const pend=filt.filter(([id])=>!fiOk(F[id])),comp=filt.filter(([id])=>fiOk(F[id]));
+  const linha=([id,p],ok)=>`<button type="button" class="fi-li" data-fi-abre="${esc(id)}">${ava(p)}<span class="fi-nm">${esc(p.nome)}<small>${ok?esc([F[id].sangue&&F[id].sangue!=='Não sei'?F[id].sangue:'',F[id].plano?'plano':'sem plano'].filter(Boolean).join(' · ')):esc(fiFalta(F[id]))}</small></span>${ok?(fiAlerta(F[id])?'<span class="fi-tag al" title="Tem alerta de saúde">⚠ saúde</span>':'<span class="fi-tag ok">OK</span>'):'<span class="fi-tag pe">Pendente</span>'}</button>`;
+  v.innerHTML=`<div class="fi">
+    <div class="fi-top"><div><h2>Fichas</h2><p class="hint">Área restrita · visível só para organizadores</p></div></div>
+    <div class="fi-kpi"><div><b>${todos.filter(([id])=>fiOk(F[id])).length}</b><span>completas</span></div><div><b class="pe">${todos.filter(([id])=>!fiOk(F[id])).length}</b><span>pendentes</span></div><div><b>${todos.length}</b><span>atletas</span></div></div>
+    <div class="row fi-acoes"><button class="btn" type="button" data-fi-portaria>Lista da portaria</button></div>
+    <input class="txt fi-busca" type="search" placeholder="Buscar atleta" aria-label="Buscar atleta" value="${esc(S.fiBusca||'')}" data-fi-busca>
+    ${pend.length?`<h3 class="fi-h pe">Faltam preencher (${pend.length})</h3><div class="fi-ul">${pend.map(x=>linha(x,false)).join('')}</div>`:''}
+    ${comp.length?`<h3 class="fi-h">Completas (${comp.length})</h3><div class="fi-ul">${comp.map(x=>linha(x,true)).join('')}</div>`:''}
+  </div>`;
+}
+function fiFicha(id){
+  const p=S.jog[id]||S.allJog[id]||{nome:'(removido)'},f=(S.fichas||{})[id];
+  const lin=(t,val)=>val?`<div class="fi-kv"><span>${t}</span><b>${esc(val)}</b></div>`:'';
+  const link=window.CRAQUES_LOGIN&&S.canCad;
+  return `<div class="fi">
+    <button type="button" class="btn ghost" data-fi-volta>‹ Fichas</button>
+    <div class="fi-cab">${ava(p)}<div><h2>${esc(p.nome)}</h2><p class="hint">${esc([p.tipo==='goleiro'?'Goleiro':(POS[p.posicao]||''),isDia(p)?'Diarista':'Mensalista'].filter(Boolean).join(' · '))}</p></div></div>
+    ${f&&f.emTel?`<a class="fi-sos" href="tel:${fiTel(f.emTel)}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg><span><small>Ligar para o contato de emergência</small>${esc(f.emNome||'')}${f.emParentesco?' ('+esc(f.emParentesco.toLowerCase())+')':''} · ${esc(f.emTel)}</span></a>`:'<div class="step"><p class="hint">Sem contato de emergência cadastrado.</p></div>'}
+    ${f?`<div class="fi-g2"><div class="fi-box"><small>Tipo sanguíneo</small><b class="fi-sg">${esc(f.sangue&&f.sangue!=='Não sei'?f.sangue:'—')}</b></div><div class="fi-box"><small>Plano de saúde</small><b>${esc(f.plano||'Não tem')}</b>${f.carteirinha?`<small>Carteirinha: ${esc(f.carteirinha)}</small>`:''}</div></div>
+    ${fiAlerta(f)?`<div class="fi-al"><b>⚠ Atenção no socorro</b>${f.alergias?`<div><b>Alergias:</b> ${esc(f.alergias)}</div>`:''}${f.condicoes?`<div><b>Condições:</b> ${esc(f.condicoes)}</div>`:''}${f.remedios?`<div><b>Remédios contínuos:</b> ${esc(f.remedios)}</div>`:''}</div>`:''}
+    <div class="fi-tab">${lin('Hospital de preferência',f.hospital)}${f.celular?`<div class="fi-kv"><span>Celular do atleta</span><b><a href="tel:${fiTel(f.celular)}">${esc(f.celular)}</a></b></div>`:''}${lin('CPF',f.cpf)}${lin('E-mail',f.email)}${lin('Estado civil',f.estadoCivil)}${lin('Endereço',[f.endereco,f.cidade,f.cep].filter(Boolean).join(' – '))}</div>
+    <p class="hint">${f.consentimento?`✓ Autorizado pelo atleta em ${esc(new Date(f.consentimento).toLocaleDateString('pt-BR'))}`:'⚠ Sem autorização registrada do atleta'}${f.atualizado?` · atualizado em ${esc(new Date(f.atualizado).toLocaleDateString('pt-BR'))}${f.origem==='atleta'?' pelo próprio atleta':''}`:''}</p>`:'<div class="step"><p class="hint">Ficha ainda não preenchida.</p></div>'}
+    <div class="row fi-acoes">${S.canCad?`<button class="btn" type="button" data-fi-edita="${esc(id)}">${f?'Editar ficha':'Preencher ficha'}</button>`:''}${link?`<button class="btn ghost" type="button" data-fi-link="${esc(id)}">Enviar link para o atleta</button>`:''}</div>
+  </div>`;
+}
+function fiForm(){
+  const E=S.fiEdit,p=S.jog[E.id]||S.allJog[E.id]||{nome:''};let sec='';
+  const campos=FI_CAMPOS.map(c=>{const h=c.sec&&c.sec!==sec?(sec=c.sec,`<h3 class="fi-h">${c.sec}</h3>`):'';const val=E.f[c.k]||'';
+    const inp=c.op?`<select class="txt" data-fi-c="${c.k}">${['',...c.op].map(o=>`<option value="${esc(o)}"${o===val?' selected':''}>${o||'—'}</option>`).join('')}</select>`
+      :`<input class="txt" data-fi-c="${c.k}" value="${esc(val)}" placeholder="${esc(c.ph||'')}" type="${c.tipo==='email'?'email':c.tipo==='tel'?'tel':'text'}"${c.tipo==='cpf'?' inputmode="numeric"':''}>`;
+    return `${h}<label class="fi-lb">${c.t}${c.req?' *':''}${inp}</label>`}).join('');
+  return `<div class="fi"><div class="step"><h2>Ficha de ${esc(p.nome)}</h2><p class="hint">* obrigatório para a ficha ficar completa</p>
+    <h3 class="fi-h">Dados do atleta</h3>${campos}
+    <label class="fi-ck"><input type="checkbox" data-fi-c="consentimento"${E.f.consentimento?' checked':''}><span>O atleta autorizou o uso destes dados só para emergências na pelada e para a lista de acesso do condomínio.</span></label>
+    <div class="row fi-acoes"><button class="btn" type="button" data-fi-salva${E.busy?' disabled':''}>${E.busy?'Salvando…':'Salvar'}</button><button class="btn ghost" type="button" data-fi-cancela>Cancelar</button>${S.fichas&&S.fichas[E.id]?'<button class="btn ghost fi-del" type="button" data-fi-apaga>Apagar ficha</button>':''}</div></div></div>`;
+}
+function fiPortariaTexto(){
+  const F=S.fichas||{},modo=S.fiPort||'dia';
+  const ids=modo==='dia'?((S.rodada&&S.rodada.presentes)||[]).filter(id=>S.jog[id]):fiMens().map(([id])=>id);
+  const lista=ids.filter(id=>S.jog[id]).map(id=>({id,nome:S.jog[id].nome,cpf:(F[id]||{}).cpf||'',dia:isDia(S.jog[id])})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+  const mens=lista.filter(x=>!x.dia),conv=lista.filter(x=>x.dia);
+  const hoje=new Date().toLocaleDateString('pt-BR');
+  let t=`*${cfg(S.pid).nome} – lista de acesso${modo==='dia'?' – '+hoje:''}*\n\n`+mens.map((x,i)=>`${i+1}. ${x.nome} – ${x.cpf||'CPF não informado'}`).join('\n');
+  if(conv.length)t+=`\n\nDiaristas / convidados:\n`+conv.map((x,i)=>`${i+1}. ${x.nome} – ${x.cpf||'CPF não informado'}`).join('\n');
+  return {t,sem:lista.filter(x=>!x.cpf).map(x=>x.nome),n:lista.length};
+}
+function fiPortaria(){
+  const {t,sem,n}=fiPortariaTexto(),modo=S.fiPort||'dia';
+  return `<div class="fi"><button type="button" class="btn ghost" data-fi-volta>‹ Fichas</button>
+    <h2>Lista da portaria</h2>
+    <div class="seg fi-seg"><button type="button" data-fi-port="dia" aria-pressed="${modo==='dia'}">Presentes do sorteio</button><button type="button" data-fi-port="todos" aria-pressed="${modo==='todos'}">Todos os mensalistas</button></div>
+    ${n?`<pre class="fi-pre">${esc(t)}</pre>`:`<div class="step"><p class="hint">${modo==='dia'?'Ninguém marcado como presente na aba Sorteio de Times.':'Nenhum mensalista.'}</p></div>`}
+    ${sem.length?`<p class="fi-al">⚠ Sem CPF na ficha: <b>${sem.map(esc).join(', ')}</b></p>`:''}
+    ${n?`<div class="row fi-acoes"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a><button class="btn ghost" type="button" data-fi-copia>Copiar lista</button></div>`:''}</div>`;
+}
+async function fiSalvar(){
+  const E=S.fiEdit;if(!S.canCad){toast('Só administradores editam fichas.');return}
+  const f={};FI_CAMPOS.forEach(c=>{const x=String(E.f[c.k]||'').trim().slice(0,200);if(x)f[c.k]=x});
+  if(E.f.consentimento)f.consentimento=typeof E.f.consentimento==='string'?E.f.consentimento:new Date().toISOString();
+  f.atualizado=new Date().toISOString();f.origem='diretoria';
+  E.busy=true;renderFichas();
+  try{await S.db.doc('fichas/'+E.id).set(f);S.fiView='ficha';S.fiSel=E.id;S.fiEdit=null;toast('Ficha salva!');renderFichas()}
+  catch(e){E.busy=false;renderFichas();toast('Não consegui salvar a ficha.')}
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-fi-abre],[data-fi-volta],[data-fi-edita],[data-fi-salva],[data-fi-cancela],[data-fi-apaga],[data-fi-portaria],[data-fi-port],[data-fi-copia],[data-fi-link]');
+  if(!t||!t.closest('#v-fichas'))return;const d=t.dataset;
+  if(d.fiAbre){S.fiSel=d.fiAbre;S.fiView='ficha';renderFichas();window.scrollTo(0,0);return}
+  if('fiVolta' in d){S.fiView='lista';renderFichas();return}
+  if(d.fiEdita){const f=(S.fichas||{})[d.fiEdita]||{};S.fiEdit={id:d.fiEdita,f:{...f}};S.fiView='edit';renderFichas();window.scrollTo(0,0);return}
+  if('fiSalva' in d){fiSalvar();return}
+  if('fiCancela' in d){S.fiView='ficha';S.fiEdit=null;renderFichas();return}
+  if('fiApaga' in d){const E=S.fiEdit;if(!E.confDel){E.confDel=true;t.textContent='Confirmar? Apaga tudo';return}try{await S.db.doc('fichas/'+E.id).delete();S.fiEdit=null;S.fiView='lista';toast('Ficha apagada.');renderFichas()}catch{toast('Não consegui apagar.')}return}
+  if('fiPortaria' in d){S.fiView='portaria';renderFichas();return}
+  if(d.fiPort){S.fiPort=d.fiPort;renderFichas();return}
+  if('fiCopia' in d){try{await navigator.clipboard.writeText(fiPortariaTexto().t);toast('Lista copiada!')}catch{toast('Não consegui copiar. Selecione o texto.')}return}
+  if(d.fiLink){try{const r=await fetch('/api/ficha?link='+encodeURIComponent(d.fiLink),{headers:{'x-token':localStorage.getItem('craques-token')||''}});const j=await r.json();if(!r.ok)throw new Error(j.erro);
+    const p=S.jog[d.fiLink]||{nome:''};const msg=`Fala, ${p.nome.split(' ')[0]}! Preenche sua ficha da pelada (contato de emergência e dados para a portaria). Leva 2 minutinhos e só a diretoria vê:\n${location.origin}${j.link}`;
+    window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener')}catch(err){toast(err.message||'Não consegui gerar o link.')}return}
+});
+document.addEventListener('input',e=>{const el=e.target;if(!el.closest||!el.closest('#v-fichas'))return;
+  if(el.matches('[data-fi-busca]')){S.fiBusca=el.value;const pos=el.selectionStart;renderFichas();const n=$('#v-fichas [data-fi-busca]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}return}
+  const k=el.dataset.fiC;if(k&&S.fiEdit){if(k==='consentimento')S.fiEdit.f.consentimento=el.checked?(S.fiEdit.f.consentimento||true):false;else S.fiEdit.f[k]=el.value}});
+document.addEventListener('change',e=>{const el=e.target;if(!el.closest||!el.closest('#v-fichas'))return;const k=el.dataset.fiC;if(k&&S.fiEdit){if(k==='consentimento')S.fiEdit.f.consentimento=el.checked?(S.fiEdit.f.consentimento||true):false;else S.fiEdit.f[k]=el.value}});
+
 /* ---------- Início ---------- */
 render();
 (async()=>{
@@ -1456,6 +1597,7 @@ render();
     if(S.canCad)db.collection('avaliacoes').onSnapshot(s=>{const a={};s.docs.forEach(d=>a[d.id]=d.data());S.avAll=a;if(!S.avMine&&a[S.uid]){S.avMine=a[S.uid];S.avPid=null}else if(a[S.uid])S.avMine=a[S.uid];avNomes();render()},()=>{});
     else db.doc('avaliacoes/'+S.uid).onSnapshot(s=>{const first=!S.avMine;S.avMine=s.exists?s.data():null;if(first&&!S.avDirty)S.avPid=null;render()},()=>{});
   }
+  if(S.canWrite)db.collection('fichas').onSnapshot(s=>{const r={};s.docs.forEach(d=>r[d.id]=d.data());S.fichas=r;if(S.tab==='fichas'&&S.fiView!=='edit')renderFichas()},()=>{});
   db.collection('sumulas').onSnapshot(s=>{const r={};s.docs.forEach(d=>r[d.id]=d.data());S.sumulas=r;if(S.tab==='art'&&!S.artEdit)renderArt()},()=>{});
   db.collection('torneio').onSnapshot(s=>{const r={};s.docs.forEach(d=>r[d.id]=d.data());S.torneios=r;render()},()=>{});
   db.collection('rodada').onSnapshot(s=>{const r={};s.docs.forEach(d=>r[d.id]=d.data());S.rodadas=r;aplicaPelada()},()=>{});

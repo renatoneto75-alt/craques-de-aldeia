@@ -1,4 +1,4 @@
-import { redis, COLECOES, PRIVADAS, chave } from '../lib/db.js';
+import { redis, COLECOES, podeLer, chave } from '../lib/db.js';
 import { quem } from '../lib/auth.js';
 
 // O que o operador (2º nível) pode gravar; o administrador grava tudo.
@@ -12,7 +12,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const { c, id } = req.query;
       if (!COLECOES.includes(c)) return res.status(400).json({ erro: 'Coleção inválida.' });
-      if (PRIVADAS.includes(c) && !ed) {
+      if (!podeLer(c, q)) {
         if (id) return res.status(200).json({ id, data: null });
         return res.status(403).json({ erro: 'Sem permissão.' });
       }

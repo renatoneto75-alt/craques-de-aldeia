@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Minha ficha – Craques de Aldeia</title>
+<link rel="icon" href="/icone-192.png"><meta name="theme-color" content="#1d6a3a">
+<style>
+:root{--g:#1d6a3a;--ink:#16211a;--muted:#4f5f53;--line:#c9d3c7;--bg:#edf1ea;--red:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--g);color:#fff;padding:22px 20px}header small{font-weight:700;letter-spacing:.06em;opacity:.9}
+h1{font:900 2rem/1 system-ui,sans-serif;text-transform:uppercase;margin:6px 0 8px;letter-spacing:.01em}header p{margin:0;font-size:.92rem;opacity:.95}
+main{max-width:560px;margin:0 auto;padding:16px}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--g);margin:20px 0 6px}h2.sos{color:var(--red)}
+label{display:block;font-weight:700;font-size:.9rem;margin:10px 0}
+input,select{display:block;width:100%;margin-top:5px;font:inherit;font-weight:500;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:3px solid #9fd0ad;border-color:var(--g)}
+.err input,.err select{border-color:var(--red);background:#fff6f5}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 label{margin:10px 0}
+.ck{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--g);border-radius:14px;padding:14px;font-weight:500;font-size:.92rem;margin:20px 0 10px}
+.ck input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--g)}
+button{width:100%;border:0;border-radius:14px;background:var(--g);color:#fff;font:inherit;font-weight:800;font-size:1.05rem;min-height:52px;cursor:pointer}
+button:disabled{opacity:.6}
+.msg{border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.95rem}.msg.e{background:#fde8e6;color:#8c1d16}.msg.ok{background:#e3f1e6;color:#124a27}
+.nota{text-align:center;color:var(--muted);font-size:.8rem;margin:10px 0 30px}
+.done{text-align:center;background:#fff;border-radius:16px;padding:28px 20px;margin-top:20px}.done b{display:block;font-size:1.3rem;margin-bottom:6px}
+</style></head><body>
+<header><small>CRAQUES DE ALDEIA</small><h1>Minha ficha</h1><p>Usada só em caso de emergência na pelada e para a lista da portaria. Só a diretoria e os organizadores do dia têm acesso.</p></header>
+<main id="m"><p>Carregando…</p></main>
+<script>
+const P=new URLSearchParams(location.search),J=P.get('j'),T=P.get('t');
+const C=[
+ ['Seus dados'],
+ ['celular','Celular *','tel','(81) 9 0000-0000'],['cpf','CPF *','cpf','000.000.000-00'],
+ ['email','E-mail *','email','seu@email.com'],
+ ['estadoCivil','Estado civil *',['Casado(a)','União estável','Solteiro(a)','Divorciado(a)','Viúvo(a)']],
+ ['endereco','Endereço *','text','Rua, número, condomínio / bairro'],
+ ['cidade','Cidade','text','Camaragibe'],['cep','CEP','cep','00000-000'],
+ ['Contato de emergência *','sos'],
+ ['emNome','Nome *','text','Ex.: Maria'],['emParentesco','Parentesco',['Esposa','Marido','Filho(a)','Pai / Mãe','Irmão(ã)','Outro']],
+ ['emTel','Telefone do contato *','tel','(81) 9 0000-0000'],
+ ['Saúde (opcional)'],
+ ['plano','Plano de saúde','text','Deixe vazio se não tiver'],['sangue','Tipo sanguíneo',['Não sei','A+','A−','B+','B−','AB+','AB−','O+','O−']],
+ ['carteirinha','Nº da carteirinha','text','Opcional'],
+ ['alergias','Alergias','text','Principalmente a remédios'],
+ ['condicoes','Condições importantes','text','Ex.: pressão alta, diabetes, coração, asma'],
+ ['remedios','Remédios de uso contínuo','text','Ex.: anticoagulante'],
+ ['hospital','Hospital de preferência','text','Opcional'],
+];
+const PARES=[['celular','cpf'],['cidade','cep'],['emNome','emParentesco'],['plano','sangue']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mask={cpf:v=>v.replace(/\D/g,'').slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'),
+ tel:v=>{const d=v.replace(/\D/g,'').slice(0,11);return d.length<3?d:d.length<8?`(${d.slice(0,2)}) ${d.slice(2)}`:`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`},
+ cep:v=>v.replace(/\D/g,'').slice(0,8).replace(/(\d{5})(\d)/,'$1-$2')};
+function campo(c,f){const [k,t,tipo,ph]=c;const v=f[k]||'';
+  if(Array.isArray(tipo))return `<label id="l-${k}">${t}<select name="${k}"><option value="">—</option>${tipo.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select></label>`;
+  return `<label id="l-${k}">${t}<input name="${k}" value="${esc(v)}" placeholder="${esc(ph)}" type="${tipo==='email'?'email':tipo==='tel'?'tel':'text'}"${['cpf','cep'].includes(tipo)?' inputmode="numeric"':''}${tipo==='tel'?' autocomplete="tel"':tipo==='email'?' autocomplete="email"':''} data-m="${['cpf','tel','cep'].includes(tipo)?tipo:''}"></label>`}
+function form(nome,f){
+  let h=`<p>Olá, <b>${esc(nome)}</b>! Confira e complete seus dados. Leva 2 minutinhos.</p><form id="f" novalidate>`;const feitos=new Set();
+  for(const c of C){
+    if(c.length<=2){h+=`<h2${c[1]==='sos'?' class="sos"':''}>${c[0]}</h2>`;continue}
+    if(feitos.has(c[0]))continue;const par=PARES.find(p=>p[0]===c[0]);
+    if(par){const c2=C.find(x=>x[0]===par[1]);h+=`<div class="g2">${campo(c,f)}${campo(c2,f)}</div>`;feitos.add(par[1])}else h+=campo(c,f)}
+  h+=`<label class="ck"><input type="checkbox" name="autorizo"${f.consentimento?' checked':''}><span>Autorizo os Craques de Aldeia a usar estes dados <b>só para emergências</b> durante a pelada e para a <b>lista de acesso</b> do condomínio. Posso pedir para corrigir ou apagar a qualquer momento.</span></label>
+  <div id="msg"></div><button id="b">Salvar minha ficha</button><p class="nota">* obrigatório · os demais campos você preenche se quiser</p></form>`;
+  document.getElementById('m').innerHTML=h;
+  const fm=document.getElementById('f');
+  fm.addEventListener('input',e=>{const m=e.target.dataset&&e.target.dataset.m;if(m)e.target.value=mask[m](e.target.value);e.target.closest('label')?.classList.remove('err')});
+  fm.addEventListener('submit',async e=>{e.preventDefault();const b=document.getElementById('b'),msg=document.getElementById('msg');msg.innerHTML='';
+    const ficha={};new FormData(fm).forEach((v,k)=>{if(k!=='autorizo')ficha[k]=v});
+    b.disabled=true;b.textContent='Salvando…';
+    try{const r=await fetch('/api/ficha',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({j:J,t:T,ficha,autorizo:fm.autorizo.checked})});
+      const j=await r.json().catch(()=>({erro:'Erro no servidor.'}));
+      if(!r.ok){(j.falta||[]).forEach(k=>document.getElementById('l-'+k)?.classList.add('err'));throw new Error(j.erro)}
+      document.getElementById('m').innerHTML=`<div class="done"><b>Ficha salva! ✅</b>Valeu, ${esc(nome.split(' ')[0])}. Se precisar mudar algo, é só abrir este mesmo link de novo.</div>`;window.scrollTo(0,0)}
+    catch(err){msg.innerHTML=`<div class="msg e">${esc(err.message)}</div>`;b.disabled=false;b.textContent='Salvar minha ficha';
+      const x=document.querySelector('.err input,.err select');if(x)x.focus()}});
+}
+(async()=>{const m=document.getElementById('m');
+  if(!J||!T){m.innerHTML='<div class="msg e">Link incompleto. Peça um novo à diretoria.</div>';return}
+  try{const r=await fetch(`/api/ficha?j=${encodeURIComponent(J)}&t=${encodeURIComponent(T)}`);const j=await r.json();if(!r.ok)throw new Error(j.erro);form(j.nome,j.ficha||{})}
+  catch(e){m.innerHTML=`<div class="msg e">${esc(e.message||'Não consegui abrir sua ficha.')}</div>`}})();
+</script></body></html>
