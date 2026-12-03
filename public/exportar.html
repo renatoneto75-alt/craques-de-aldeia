@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Exportar backup – Craques de Aldeia</title>
+<style>body{font-family:system-ui,sans-serif;background:#edf1ea;color:#16211a;margin:0}.w{max-width:560px;margin:0 auto;padding:20px 16px}
+.b{background:#fff;border:1px solid #d3ddd1;border-radius:12px;padding:16px;margin:12px 0}button{border:0;border-radius:10px;padding:12px 16px;background:#1d6a3a;color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+#log{white-space:pre-wrap;font-size:.92rem}</style></head><body><div class="w">
+<h1>Exportar backup</h1>
+<div class="b" id="semlogin" hidden>Primeiro entre como administrador: abra a <a href="/">página do app</a>, toque em <b>Entrar</b> e volte aqui.</div>
+<div class="b" id="form" hidden><p>Baixa um arquivo com <b>todos os dados do app</b>: jogadores e notas, fotos, regras, sorteio, torneio, Scout, fichas e avaliações.</p>
+<p>⚠ O arquivo tem dados pessoais das fichas (CPF, saúde). Guarde com cuidado e não compartilhe em grupos.</p>
+<button id="ir">Baixar backup</button></div>
+<div class="b"><div id="log">Aguardando…</div></div></div>
+<script>
+const T=(()=>{try{return localStorage.getItem('craques-token')||''}catch{return ''}})();
+document.getElementById(T?'form':'semlogin').hidden=false;
+const log=document.getElementById('log');
+document.getElementById('ir').onclick=async()=>{log.textContent='Gerando…';
+  try{const r=await fetch('/api/exportar',{headers:{'x-token':T}});const j=await r.json();if(!r.ok)throw new Error(j.erro||'Falha');
+    const n=Object.fromEntries(Object.entries(j.colecoes).map(([c,d])=>[c,Object.keys(d).length]));
+    const blob=new Blob([JSON.stringify(j)],{type:'application/json'});const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='craques-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+    log.textContent='Pronto! Arquivo baixado.\n\n'+Object.entries(n).map(([c,k])=>`${c}: ${k}`).join('\n')+`\nfotos: ${Object.keys(j.fotos).length}`}
+  catch(e){log.textContent='ERRO: '+e.message}};
+</script></body></html>
